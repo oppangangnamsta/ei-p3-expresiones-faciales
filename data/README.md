@@ -10,6 +10,7 @@ data/
       train/<clase>/*.jpg
       test/<clase>/*.jpg
     kdef/       # KDEF (registro, uso no comercial): evaluación entre datasets y por persona
+      KDEF/<AF01..BM35>/*.JPG   # contenido de KDEF_and_AKDEF.zip (AKDEF no se usa)
     rafdb/      # RAF-DB (opcional, acuerdo académico)
   processed/    # generado por src/preprocess.py
 ```
@@ -34,12 +35,19 @@ Características a tener en cuenta (van al póster, apartado *limitaciones*):
 - **Sin identificador de persona**: no permite evaluación independiente de sujeto. Para eso se usa KDEF.
 - Sin partición de validación: `src/datasets.py` separa un 10 % estratificado de train.
 
+## KDEF (solo evaluación)
+
+4.900 fotos en color de 562×762: 70 personas (35 mujeres, 35 hombres) × 7 expresiones × 5 ángulos
+(-90°, -45°, 0°, 45°, 90°) × 2 sesiones (A y B). Expresiones posadas, mismo fondo y ropa, personas
+de 20 a 30 años. Dos ficheros vienen con el nombre mal escrito (`AF31V.JPG`, `AM31H.JPG`);
+`src/datasets.py` los corrige al cargar.
+
 ## Otros datasets
 
 | Dataset | Dónde obtenerlo | Licencia / permisos | Uso | Estado |
 |---|---|---|---|---|
-| FER2013 | https://www.kaggle.com/datasets/msambare/fer2013 | Investigación | Entrenamiento y test | _pendiente_ |
-| KDEF | https://kdef.se/ | No comercial; registro | Test entre datasets y por persona | _pendiente_ |
+| FER2013 | https://www.kaggle.com/datasets/msambare/fer2013 | Investigación | Entrenamiento y test | descargado |
+| KDEF | https://kdef.se/ | No comercial; registro | Test entre datasets y por persona | descargado (KDEF_and_AKDEF.zip) |
 | RAF-DB | http://www.whdeng.cn/RAF/model1.html | Investigación; acuerdo | Opcional (análisis por grupos) | _opcional_ |
 
 Anotad aquí la fecha de descarga y la versión usada de cada uno.
