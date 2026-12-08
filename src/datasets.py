@@ -7,6 +7,7 @@ Cada loader devuelve un DataFrame con columnas:
     split     train | val | test
     + metadatos opcionales (edad, género, pose...) para el análisis por grupos
 """
+import hashlib
 import re
 from pathlib import Path
 
@@ -34,12 +35,52 @@ def load_rafdb(raw_dir: str) -> pd.DataFrame:
     raise NotImplementedError
 
 
-def load_fer2013(raw_dir: str, val_fraction: float = 0.1, seed: int = 42) -> pd.DataFrame:
+def _image_hash(path: str) -> str:
+    """Hash de los píxeles (no del fichero), para detectar la misma imagen guardada dos veces."""
+    import cv2
+
+    return hashlib.md5(cv2.imread(path, cv2.IMREAD_GRAYSCALE).tobytes()).hexdigest()
+
+
+def image_hashes(paths, cache: Path) -> pd.Series:
+    """Hash de cada imagen, cacheado en disco (leer 36k ficheros tarda)."""
+    paths = pd.Series(list(paths))
+    if cache.exists():
+        cached = pd.read_csv(cache).set_index("path")["hash"]
+        if paths.isin(cached.index).all():
+            return paths.map(cached)
+    from joblib import Parallel, delayed
+
+    hashes = Parallel(n_jobs=-1, batch_size=256)(delayed(_image_hash)(p) for p in paths)
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame({"path": paths, "hash": hashes}).to_csv(cache, index=False)
+    return pd.Series(hashes)
+
+
+def deduplicate_fer2013(df: pd.DataFrame, cache: Path) -> pd.DataFrame:
+    """Quita las imágenes repetidas de FER2013.
+
+    El split original tiene ~8 % del test copiado en train (el modelo las "acierta" de memoria)
+    y más de mil repeticiones dentro de train. Se eliminan:
+      1. las imágenes de train repetidas con etiquetas distintas (no sabemos cuál es la buena),
+      2. las demás repeticiones dentro de cada partición (se queda la primera),
+      3. las imágenes de test que también están en train.
+    """
+    df = df.assign(hash=image_hashes(df["path"], cache).to_numpy())
+    n_labels = df.groupby(["split", "hash"])["label"].transform("nunique")
+    df = df[n_labels == 1]
+    df = df.drop_duplicates(subset=["split", "hash"])
+    df = df[~((df["split"] == "test") & df["hash"].isin(df.loc[df["split"] == "train", "hash"]))]
+    return df.drop(columns="hash").reset_index(drop=True)
+
+
+def load_fer2013(raw_dir: str, val_fraction: float = 0.1, seed: int = 42, deduplicate: bool = True) -> pd.DataFrame:
     """Versión de Kaggle (msambare/fer2013): fer2013/{train,test}/<clase>/*.jpg.
 
     Las imágenes ya son caras recortadas de 48x48 en gris. No hay ID de persona, así que
-    el análisis entre personas se hace con KDEF. La validación se separa de train de forma
-    estratificada.
+    el análisis entre personas se hace con KDEF. Por defecto se quitan los duplicados (ver
+    deduplicate_fer2013) y después se separa la validación de train de forma estratificada,
+    así que val tampoco comparte imágenes con train ni con test.
     """
     from sklearn.model_selection import train_test_split
 
@@ -52,6 +93,8 @@ def load_fer2013(raw_dir: str, val_fraction: float = 0.1, seed: int = 42) -> pd.
     df = pd.DataFrame(rows)
     if df.empty:
         raise FileNotFoundError(f"No se encontraron imágenes en {root}; ver data/README.md")
+    if deduplicate:
+        df = deduplicate_fer2013(df, Path(raw_dir).parent / "processed" / "fer2013_hashes.csv")
 
     train_idx = df.index[df["split"] == "train"]
     _, val_idx = train_test_split(
