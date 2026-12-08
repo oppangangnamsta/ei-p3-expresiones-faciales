@@ -2,7 +2,7 @@ numpy
 pandas
 pyyaml
 tqdm
-opencv-python
+opencv-python<5    # OpenCV 5 ya no incluye los detectores Haar
 mediapipe
 scipy
 scikit-learn

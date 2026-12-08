@@ -34,13 +34,25 @@ Características a tener en cuenta (van al póster, apartado *limitaciones*):
 - Etiquetas con ruido (recogidas de búsquedas web): el techo de accuracy humana ronda el 65 %.
 - **Sin identificador de persona**: no permite evaluación independiente de sujeto. Para eso se usa KDEF.
 - Sin partición de validación: `src/datasets.py` separa un 10 % estratificado de train.
+- **Imágenes duplicadas.** 568 imágenes de test (7,9 %) son copias exactas de imágenes de train, y
+  dentro de train hay más de mil repeticiones (algunas con etiquetas distintas). Un modelo acierta
+  ~94 % de las copias de memoria, lo que infla las métricas de test (con el método base, de 0,507 a
+  0,562 de macro-F1). Por eso `load_dataset("fer2013", ...)` las quita por defecto
+  (`deduplicate: true` en la config): quedan 34.001 imágenes (24.690 train, 2.744 val, 6.567 test)
+  sin ninguna compartida entre particiones. Con `deduplicate: false` se usa el split original, que
+  sirve para comparar con artículos publicados.
+- **Etiquetas:** usad siempre esta versión de carpetas y los índices de `CLASSES`. El `fer2013.csv`
+  original numera las clases en otro orden (0 angry, 1 disgust, 2 fear, 3 happy, **4 sad,
+  5 surprise, 6 neutral**); mezclar ambas versiones da métricas erróneas sin ningún error visible.
 
 ## KDEF (solo evaluación)
 
 4.900 fotos en color de 562×762: 70 personas (35 mujeres, 35 hombres) × 7 expresiones × 5 ángulos
 (-90°, -45°, 0°, 45°, 90°) × 2 sesiones (A y B). Expresiones posadas, mismo fondo y ropa, personas
 de 20 a 30 años. Dos ficheros vienen con el nombre mal escrito (`AF31V.JPG`, `AM31H.JPG`);
-`src/datasets.py` los corrige al cargar.
+`src/datasets.py` los corrige al cargar. Además, 10 fotos vienen completamente negras
+(`AF01SUFR`, `AF10AFFR`, `AF11NEHL`, `AF20DIHL`, `AM25DIFL`, `AM34DIFR`, `BF13NEHR`, `BM21DIFL`,
+`BM22DIHL`, `BM24DIFL`); `src/preprocess.py` las marca con `blank=True` y no se evalúan.
 
 ## Otros datasets
 

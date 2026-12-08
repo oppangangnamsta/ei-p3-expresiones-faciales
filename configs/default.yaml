@@ -8,11 +8,12 @@ data:
   train_dataset: fer2013        # fer2013 | rafdb
   test_datasets: [fer2013, kdef] # evaluación intra y entre datasets
   val_fraction: 0.1             # FER2013 (Kaggle) no trae validación: se separa de train
+  deduplicate: true             # quita duplicados de FER2013 (~8 % del test está copiado en train)
   image_size: 224               # FER2013 es 48x48 en gris: se reescala y se replica a 3 canales
 
-baseline:
-  features: landmarks         # landmarks | hog
-  classifier: svm
+baseline:                     # HOG (48x48, 900 dims) + PCA + SVM RBF
+  pca_components: 150
+  C: 10
 
 model:
   backbone: mobilenetv3_large_100   # nombre de timm (p. ej. resnet18, efficientnet_b0)
