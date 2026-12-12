@@ -1,11 +1,12 @@
-"""Carga de datasets y mapeo de sus etiquetas a las 7 clases comunes.
+"""
+carga de los datasets (fer2013 y kdef) y paso de sus etiquetas a las 7 clases comunes.
 
-Cada loader devuelve un DataFrame con columnas:
-    path      ruta a la imagen (recortada en data/processed)
-    label     índice en CLASSES
-    subject   identificador de persona (None si el dataset no lo tiene)
-    split     train | val | test
-    + metadatos opcionales (edad, género, pose...) para el análisis por grupos
+cada función de carga devuelve una tabla (dataframe) con las columnas:
+    path      ruta de la imagen
+    label     número de la clase dentro de CLASSES
+    subject   identificador de la persona (None si el dataset no lo tiene)
+    split     train, val o test
+y, según el dataset, alguna columna más (sesión, sexo, ángulo de la cabeza...) para analizar por grupos.
 """
 import hashlib
 import re
@@ -15,35 +16,47 @@ import pandas as pd
 
 CLASSES = ["angry", "disgust", "fear", "happy", "neutral", "sad", "surprise"]
 
-# Etiquetas originales de RAF-DB (1..7) -> nombre de clase común
-RAFDB_LABELS = {1: "surprise", 2: "fear", 3: "disgust", 4: "happy", 5: "sad", 6: "angry", 7: "neutral"}
-
-# Códigos de expresión en los nombres de fichero de KDEF
+# códigos de expresión que aparecen en el nombre de los ficheros de kdef
 KDEF_LABELS = {"AF": "fear", "AN": "angry", "DI": "disgust", "HA": "happy", "NE": "neutral", "SA": "sad", "SU": "surprise"}
 
-# Ángulo de la cabeza en grados (negativo = girada a la izquierda)
+# ángulo de la cabeza en grados (negativo = girada a la izquierda)
 KDEF_ANGLES = {"FL": -90, "HL": -45, "S": 0, "HR": 45, "FR": 90}
 
-# Dos ficheros de la distribución original tienen el nombre mal escrito (comprobado viéndolos)
+# dos ficheros de kdef tienen el nombre mal escrito (lo comprobamos viendo las fotos)
 KDEF_MISNAMED = {"AF31V.JPG": "AF31SAHL.JPG", "AM31H.JPG": "AM31SUHR.JPG"}
 
+# formato del nombre: sesión (A o B), sexo (F o M), número de persona, expresión y ángulo
 KDEF_PATTERN = re.compile(r"([AB])([FM])(\d{2})(AF|AN|DI|HA|NE|SA|SU)(FL|HL|S|HR|FR)\.JPE?G")
 
 
-def load_rafdb(raw_dir: str) -> pd.DataFrame:
-    # TODO: leer list_patition_label.txt y, si se usa, las anotaciones demográficas
-    raise NotImplementedError
-
-
 def _image_hash(path: str) -> str:
-    """Hash de los píxeles (no del fichero), para detectar la misma imagen guardada dos veces."""
+    """
+    calcula el hash de los píxeles de una imagen (no del fichero). sirve para detectar la
+    misma imagen guardada dos veces aunque el fichero se llame distinto.
+
+    parámetros:
+        path: ruta de la imagen.
+
+    devuelve:
+        hash md5 de la imagen en gris, como texto.
+    """
     import cv2
 
     return hashlib.md5(cv2.imread(path, cv2.IMREAD_GRAYSCALE).tobytes()).hexdigest()
 
 
 def image_hashes(paths, cache: Path) -> pd.Series:
-    """Hash de cada imagen, cacheado en disco (leer 36k ficheros tarda)."""
+    """
+    calcula el hash de cada imagen de una lista. como leer decenas de miles de ficheros tarda,
+    el resultado se guarda en un csv y la próxima vez se reutiliza.
+
+    parámetros:
+        paths: rutas de las imágenes.
+        cache: csv donde se guardan (o de donde se leen) los hashes.
+
+    devuelve:
+        serie de pandas con el hash de cada imagen, en el mismo orden que paths.
+    """
     paths = pd.Series(list(paths))
     if cache.exists():
         cached = pd.read_csv(cache).set_index("path")["hash"]
@@ -58,13 +71,21 @@ def image_hashes(paths, cache: Path) -> pd.Series:
 
 
 def deduplicate_fer2013(df: pd.DataFrame, cache: Path) -> pd.DataFrame:
-    """Quita las imágenes repetidas de FER2013.
+    """
+    quita las imágenes repetidas de fer2013.
 
-    El split original tiene ~8 % del test copiado en train (el modelo las "acierta" de memoria)
-    y más de mil repeticiones dentro de train. Se eliminan:
-      1. las imágenes de train repetidas con etiquetas distintas (no sabemos cuál es la buena),
-      2. las demás repeticiones dentro de cada partición (se queda la primera),
+    el split original tiene un 8 % del test copiado en train (el modelo las acertaría de memoria)
+    y más de mil repeticiones dentro de train. se eliminan:
+      1. las imágenes de train repetidas con etiquetas distintas (no sabemos cuál es la correcta),
+      2. el resto de repeticiones dentro de cada partición (se queda la primera),
       3. las imágenes de test que también están en train.
+
+    parámetros:
+        df: tabla de fer2013 con las columnas path, label y split.
+        cache: csv donde se guardan los hashes de las imágenes.
+
+    devuelve:
+        la misma tabla sin las imágenes repetidas.
     """
     df = df.assign(hash=image_hashes(df["path"], cache).to_numpy())
     n_labels = df.groupby(["split", "hash"])["label"].transform("nunique")
@@ -75,12 +96,22 @@ def deduplicate_fer2013(df: pd.DataFrame, cache: Path) -> pd.DataFrame:
 
 
 def load_fer2013(raw_dir: str, val_fraction: float = 0.1, seed: int = 42, deduplicate: bool = True) -> pd.DataFrame:
-    """Versión de Kaggle (msambare/fer2013): fer2013/{train,test}/<clase>/*.jpg.
+    """
+    carga fer2013 (versión de kaggle msambare/fer2013, con carpetas fer2013/{train,test}/<clase>/*.jpg).
 
-    Las imágenes ya son caras recortadas de 48x48 en gris. No hay ID de persona, así que
-    el análisis entre personas se hace con KDEF. Por defecto se quitan los duplicados (ver
-    deduplicate_fer2013) y después se separa la validación de train de forma estratificada,
-    así que val tampoco comparte imágenes con train ni con test.
+    las imágenes ya son caras recortadas de 48x48 en gris. no hay identificador de persona, así
+    que el análisis por personas se hace con kdef. por defecto se quitan los duplicados y después se
+    separa la validación a partir de train de forma estratificada (misma proporción de clases),
+    así val tampoco comparte imágenes ni con train ni con test.
+
+    parámetros:
+        raw_dir: carpeta con los datos originales (data/raw).
+        val_fraction: fracción de train que se separa para validación.
+        seed: semilla para que la separación siempre salga igual.
+        deduplicate: si es true, se quitan las imágenes repetidas.
+
+    devuelve:
+        tabla con las columnas path, label, subject y split (train, val o test).
     """
     from sklearn.model_selection import train_test_split
 
@@ -96,6 +127,7 @@ def load_fer2013(raw_dir: str, val_fraction: float = 0.1, seed: int = 42, dedupl
     if deduplicate:
         df = deduplicate_fer2013(df, Path(raw_dir).parent / "processed" / "fer2013_hashes.csv")
 
+    # la validación se saca de train, manteniendo la proporción de cada clase
     train_idx = df.index[df["split"] == "train"]
     _, val_idx = train_test_split(
         train_idx, test_size=val_fraction, stratify=df.loc[train_idx, "label"], random_state=seed
@@ -105,13 +137,20 @@ def load_fer2013(raw_dir: str, val_fraction: float = 0.1, seed: int = 42, dedupl
 
 
 def load_kdef(raw_dir: str) -> pd.DataFrame:
-    """KDEF original: kdef/KDEF/<sesión><sexo><nº>/<sesión><sexo><nº><expresión><ángulo>.JPG.
-
-    Ej. AF01ANHL.JPG -> sesión A, mujer 01, enfado, medio perfil izquierdo. Solo se usa para
-    evaluar, así que todo va a split "test". subject identifica a la persona (F01) y no a la
-    sesión, para que las dos sesiones de una misma persona cuenten juntas.
     """
-    root = Path(raw_dir) / "kdef" / "KDEF"
+    carga kdef a partir de los nombres de los ficheros: kdef/<sesión><sexo><nº>/<sesión><sexo><nº><expresión><ángulo>.JPG.
+
+    por ejemplo AF01ANHL.JPG es sesión A, mujer 01, enfado, medio perfil izquierdo. kdef solo se usa
+    para evaluar, así que todo va al split "test". subject identifica a la persona (por ejemplo F01) y
+    no a la sesión, para que las dos sesiones de una misma persona cuenten juntas.
+
+    parámetros:
+        raw_dir: carpeta con los datos originales (data/raw).
+
+    devuelve:
+        tabla con las columnas path, label, subject, split, session, sex y angle.
+    """
+    root = Path(raw_dir) / "kdef"
     rows, skipped = [], []
     for path in sorted(root.glob("*/*")):
         name = path.name.upper()
@@ -136,8 +175,19 @@ def load_kdef(raw_dir: str) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-LOADERS = {"rafdb": load_rafdb, "fer2013": load_fer2013, "kdef": load_kdef}
+LOADERS = {"fer2013": load_fer2013, "kdef": load_kdef}
 
 
 def load_dataset(name: str, raw_dir: str, **kwargs) -> pd.DataFrame:
+    """
+    carga un dataset por su nombre.
+
+    parámetros:
+        name: "fer2013" o "kdef".
+        raw_dir: carpeta con los datos originales.
+        **kwargs: opciones que se pasan a la función de carga (por ejemplo val_fraction o deduplicate).
+
+    devuelve:
+        la tabla del dataset (ver el principio del fichero para las columnas).
+    """
     return LOADERS[name](raw_dir, **kwargs)
