@@ -5,26 +5,42 @@ classes: [angry, disgust, fear, happy, neutral, sad, surprise]
 data:
   raw_dir: data/raw
   processed_dir: data/processed
-  train_dataset: fer2013        # fer2013 | rafdb
+  train_dataset: fer2013        # fer2013
   test_datasets: [fer2013, kdef] # evaluación intra y entre datasets
   val_fraction: 0.1             # FER2013 (Kaggle) no trae validación: se separa de train
   deduplicate: true             # quita duplicados de FER2013 (~8 % del test está copiado en train)
-  image_size: 224               # FER2013 es 48x48 en gris: se reescala y se replica a 3 canales
+  detector: yolo                # yolo | haar: detector de caras para recortar KDEF (y la demo)
+  yolo_weights: models/yolo11n_face.pt   # no se versiona; ver README, 'Pesos de YOLO'
+  crop_margin: -0.1             # margen respecto a la caja de YOLO (fracción de su lado; negativo = recorta hacia dentro).
+                                # Elegido mirando recortes de KDEF y de FER2013 hasta que la cara ocupara lo mismo (no se eligió con las métricas)
+  image_size: 48                # FER2013 ya es 48x48 en gris y KDEF se recorta a 48x48: no se reescala nada.
+                                # Más grande = mucho más lento en CPU (224 serían ~20 veces más cálculo).
 
 baseline:                     # HOG (48x48, 900 dims) + PCA + SVM RBF
   pca_components: 150
   C: 10
 
-model:
-  backbone: mobilenetv3_large_100   # nombre de timm (p. ej. resnet18, efficientnet_b0)
-  pretrained: true
+# Modelos a comparar (python -m src.train --model <nombre>)
+models:
+  cnn:                          # CNN pequeña entrenada desde cero (método base de red neuronal)
+    arch: cnn
+    pretrained: false
+    lr: 0.001
+  mobilenet:                    # transfer learning: se reentrena TODA la red
+    arch: mobilenetv2_100       # nombre de timm
+    pretrained: true
+    lr: 0.0003
+  resnet:
+    arch: resnet18
+    pretrained: true
+    lr: 0.0003
 
 train:
-  epochs: 20
+  epochs: 30                    # máximo; se para antes si deja de mejorar
+  patience: 8                   # épocas sin mejorar el macro-F1 de validación antes de parar
   batch_size: 64
-  lr: 0.0003
   weight_decay: 0.0001
-  class_weighting: true       # clases desbalanceadas
+  class_weighting: false         # false: sin pesos · sqrt: pesos suaves · true: pesos completos (inestable)
 
 calibration:
   method: temperature
@@ -32,3 +48,17 @@ calibration:
 
 output_dir: results
 checkpoint_dir: checkpoints
+
+# Demo del espejo (streamlit run demo/app.py)
+demo:
+  model: resnet                 # elegido por macro-F1 en validación (ResNet18 0,597 frente a MobileNetV2 0,565)
+  camera: 0                     # índice de la webcam
+  threshold: 0.5                # confianza calibrada mínima. En la demo se deja en 0,5 para probar con facilidad;
+                                # un valor más alto (0,7-0,9) da menos sugerencias equivocadas pero ofrece menos
+  min_agreement: 0.7            # fracción de fotogramas que deben coincidir con la expresión
+  ambient_seconds: 1.0          # segundos que se mantiene una expresión para cambiar el halo (BAJAR = reacciona antes)
+  suggest_seconds: 3.0          # segundos que se mantiene para hacer una pregunta (BAJAR = pregunta antes)
+  ambient_release_seconds: 2.0  # segundos sin expresión clara antes de quitar el halo
+  recent_change_seconds: 10     # la pregunta de sorpresa solo sale si la interfaz cambió hace menos de esto
+  question_timeout_seconds: 10  # si no se responde en este tiempo, la pregunta se retira (cuenta como un "no")
+  pause_seconds: 60             # tiempo sin preguntar tras responder "No, gracias"

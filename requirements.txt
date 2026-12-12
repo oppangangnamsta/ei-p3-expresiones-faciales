@@ -2,14 +2,14 @@ numpy
 pandas
 pyyaml
 tqdm
-opencv-python<5    # OpenCV 5 ya no incluye los detectores Haar
-mediapipe
+opencv-python<5
 scipy
 scikit-learn
 scikit-image
 torch
 torchvision
 timm
+ultralytics
 matplotlib
-seaborn
 streamlit
+pillow
