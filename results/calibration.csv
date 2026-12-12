@@ -1,0 +1,13 @@
+modelo,conjunto,T,ECE antes,ECE después
+HOG + SVM,fer_val,-,0.0508,0.0508
+HOG + SVM,fer_test,-,0.0414,0.0414
+HOG + SVM,kdef,-,0.1236,0.1236
+CNN,fer_val,0.827,0.0675,0.0482
+CNN,fer_test,0.827,0.0605,0.0371
+CNN,kdef,0.827,0.0781,0.0774
+MobileNetV2,fer_val,1.257,0.0587,0.0216
+MobileNetV2,fer_test,1.257,0.0598,0.0139
+MobileNetV2,kdef,1.257,0.1557,0.0993
+ResNet18,fer_val,1.273,0.0576,0.0223
+ResNet18,fer_test,1.273,0.079,0.0233
+ResNet18,kdef,1.273,0.1794,0.121

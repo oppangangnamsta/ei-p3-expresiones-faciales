@@ -1,0 +1,49 @@
+modelo,conjunto,perturbacion,accuracy,macro_f1
+HOG + SVM,FER2013 test,sin perturbar,0.535,0.509
+HOG + SVM,FER2013 test,ojos tapados,0.376,0.241
+HOG + SVM,FER2013 test,boca tapada,0.233,0.188
+HOG + SVM,FER2013 test,poca luz,0.333,0.24
+HOG + SVM,FER2013 test,desenfoque,0.39,0.334
+HOG + SVM,FER2013 test,baja resolución,0.373,0.308
+HOG + SVM,KDEF frontal,sin perturbar,0.528,0.518
+HOG + SVM,KDEF frontal,ojos tapados,0.296,0.223
+HOG + SVM,KDEF frontal,boca tapada,0.285,0.182
+HOG + SVM,KDEF frontal,poca luz,0.224,0.168
+HOG + SVM,KDEF frontal,desenfoque,0.42,0.397
+HOG + SVM,KDEF frontal,baja resolución,0.389,0.352
+CNN,FER2013 test,sin perturbar,0.543,0.413
+CNN,FER2013 test,ojos tapados,0.489,0.364
+CNN,FER2013 test,boca tapada,0.304,0.247
+CNN,FER2013 test,poca luz,0.219,0.105
+CNN,FER2013 test,desenfoque,0.38,0.264
+CNN,FER2013 test,baja resolución,0.369,0.268
+CNN,KDEF frontal,sin perturbar,0.529,0.478
+CNN,KDEF frontal,ojos tapados,0.478,0.428
+CNN,KDEF frontal,boca tapada,0.334,0.282
+CNN,KDEF frontal,poca luz,0.144,0.049
+CNN,KDEF frontal,desenfoque,0.366,0.329
+CNN,KDEF frontal,baja resolución,0.348,0.303
+MobileNetV2,FER2013 test,sin perturbar,0.604,0.553
+MobileNetV2,FER2013 test,ojos tapados,0.475,0.365
+MobileNetV2,FER2013 test,boca tapada,0.335,0.322
+MobileNetV2,FER2013 test,poca luz,0.244,0.166
+MobileNetV2,FER2013 test,desenfoque,0.399,0.321
+MobileNetV2,FER2013 test,baja resolución,0.383,0.323
+MobileNetV2,KDEF frontal,sin perturbar,0.674,0.671
+MobileNetV2,KDEF frontal,ojos tapados,0.368,0.33
+MobileNetV2,KDEF frontal,boca tapada,0.389,0.357
+MobileNetV2,KDEF frontal,poca luz,0.166,0.083
+MobileNetV2,KDEF frontal,desenfoque,0.45,0.406
+MobileNetV2,KDEF frontal,baja resolución,0.382,0.344
+ResNet18,FER2013 test,sin perturbar,0.612,0.558
+ResNet18,FER2013 test,ojos tapados,0.484,0.374
+ResNet18,FER2013 test,boca tapada,0.325,0.291
+ResNet18,FER2013 test,poca luz,0.346,0.275
+ResNet18,FER2013 test,desenfoque,0.39,0.288
+ResNet18,FER2013 test,baja resolución,0.396,0.319
+ResNet18,KDEF frontal,sin perturbar,0.68,0.669
+ResNet18,KDEF frontal,ojos tapados,0.411,0.352
+ResNet18,KDEF frontal,boca tapada,0.472,0.441
+ResNet18,KDEF frontal,poca luz,0.217,0.143
+ResNet18,KDEF frontal,desenfoque,0.405,0.322
+ResNet18,KDEF frontal,baja resolución,0.4,0.343

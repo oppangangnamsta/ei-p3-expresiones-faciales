@@ -1,0 +1,37 @@
+modelo,conjunto,umbral,cobertura %,se abstiene %,error aceptado %,error sin umbral %
+HOG + SVM,FER2013 test,0.5,39.9,60.1,23.6,46.0
+HOG + SVM,FER2013 test,0.7,17.1,82.9,8.7,46.0
+HOG + SVM,FER2013 test,0.9,5.0,95.0,2.7,46.0
+HOG + SVM,KDEF todos los ángulos,0.5,13.9,86.1,38.2,72.8
+HOG + SVM,KDEF todos los ángulos,0.7,4.6,95.4,4.8,72.8
+HOG + SVM,KDEF todos los ángulos,0.9,2.0,98.0,1.0,72.8
+HOG + SVM,KDEF frontal (0°),0.5,41.3,58.7,23.2,45.9
+HOG + SVM,KDEF frontal (0°),0.7,20.1,79.9,4.6,45.9
+HOG + SVM,KDEF frontal (0°),0.9,9.9,90.1,1.0,45.9
+CNN,FER2013 test,0.5,37.3,62.7,15.7,45.7
+CNN,FER2013 test,0.7,28.1,71.9,8.9,45.7
+CNN,FER2013 test,0.9,20.8,79.2,4.6,45.7
+CNN,KDEF todos los ángulos,0.5,14.1,85.9,11.9,64.6
+CNN,KDEF todos los ángulos,0.7,11.2,88.8,8.0,64.6
+CNN,KDEF todos los ángulos,0.9,9.1,90.9,3.2,64.6
+CNN,KDEF frontal (0°),0.5,31.0,69.0,10.2,47.1
+CNN,KDEF frontal (0°),0.7,25.2,74.8,7.3,47.1
+CNN,KDEF frontal (0°),0.9,17.2,82.8,2.4,47.1
+MobileNetV2,FER2013 test,0.5,59.8,40.2,24.8,39.6
+MobileNetV2,FER2013 test,0.7,33.7,66.3,13.3,39.6
+MobileNetV2,FER2013 test,0.9,14.8,85.2,5.8,39.6
+MobileNetV2,KDEF todos los ángulos,0.5,34.2,65.8,40.5,61.2
+MobileNetV2,KDEF todos los ángulos,0.7,14.7,85.3,19.1,61.2
+MobileNetV2,KDEF todos los ángulos,0.9,6.6,93.4,3.7,61.2
+MobileNetV2,KDEF frontal (0°),0.5,52.0,48.0,14.7,32.6
+MobileNetV2,KDEF frontal (0°),0.7,30.4,69.6,6.0,32.6
+MobileNetV2,KDEF frontal (0°),0.9,15.5,84.5,2.6,32.6
+ResNet18,FER2013 test,0.5,64.9,35.1,26.2,38.8
+ResNet18,FER2013 test,0.7,38.1,61.9,13.9,38.8
+ResNet18,FER2013 test,0.9,17.4,82.6,4.2,38.8
+ResNet18,KDEF todos los ángulos,0.5,37.5,62.5,42.5,61.9
+ResNet18,KDEF todos los ángulos,0.7,14.7,85.3,16.8,61.9
+ResNet18,KDEF todos los ángulos,0.9,8.3,91.7,3.2,61.9
+ResNet18,KDEF frontal (0°),0.5,58.1,41.9,21.8,32.0
+ResNet18,KDEF frontal (0°),0.7,32.7,67.3,12.8,32.0
+ResNet18,KDEF frontal (0°),0.9,17.3,82.7,5.9,32.0
