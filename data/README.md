@@ -11,8 +11,6 @@ Trabajamos con dos datasets:
 | FER2013 | entrenar y evaluar los modelos | https://www.kaggle.com/datasets/msambare/fer2013 | investigación |
 | KDEF | solo evaluar (por persona y por ángulo de la cabeza) | https://kdef.se/ (con registro) | no comercial |
 
-Fecha de descarga y versión (rellenar): FER2013 ____ · KDEF ____
-
 ## Paso 1. Descargar FER2013
 
 Se descarga desde Kaggle con el botón *Download*, o con la CLI de Kaggle (hace falta tu token en
